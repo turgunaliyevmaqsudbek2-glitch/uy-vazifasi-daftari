@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uy Vazifasi Daftari</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 10px;
+    }
+    form textarea {
+      grid-column: 1 / -1;
+      resize: vertical;
+      min-height: 70px;
+    }
+    input, textarea, button {
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    button.primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      background: #fff;
+      cursor: pointer;
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .task:last-child { border-bottom: none; }
+    .task.done .task-title,
+    .task.done .task-desc {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .task-desc {
+      font-size: 14px;
+      margin-bottom: 4px;
+      white-space: pre-wrap;
+    }
+    .task-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-toggle {
+      background: #f0fdf4;
+      color: var(--success);
+      border-color: #bbf7d0;
+      cursor: pointer;
+    }
+    .btn-delete {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+      cursor: pointer;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+    }
+    @media (max-width: 600px) {
+      form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Uy Vazifasi Daftari</h1>
+    <p class="subtitle">Vazifalar SQLite bazasida saqlanadi</p>
+
+    <div class="card">
+      <form id="task-form">
+        <input id="subject" type="text" placeholder="Fan nomi (masalan: Matematika)" required />
+        <input id="due_date" type="date" />
+        <textarea id="description" placeholder="Topshiriq matni..." required></textarea>
+        <button class="primary" type="submit">Vazifa qo'shish</button>
+      </form>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Barchasi</button>
+      <button class="filter-btn" data-filter="pending">Bajarilmagan</button>
+      <button class="filter-btn" data-filter="done">Bajarilgan</button>
+    </div>
+
+    <div class="card" id="task-list"></div>
+  </div>
+
+  <script>
+    let allTasks = [];
+    let currentFilter = "all";
+
+    const listEl = document.getElementById("task-list");
+    const formEl = document.getElementById("task-form");
+
+    async function loadTasks() {
+      const res = await fetch("/api/tasks");
+      allTasks = await res.json();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const filtered = allTasks.filter((t) => {
+        if (currentFilter === "pending") return !t.completed;
+        if (currentFilter === "done") return !!t.completed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">Hozircha vazifa yo\'q.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((t) => `
+        <div class="task ${t.completed ? "done" : ""}">
+          <div>
+            <div class="task-title">${escapeHtml(t.subject)}</div>
+            <div class="task-desc">${escapeHtml(t.description)}</div>
+            <div class="task-meta">
+              ${t.due_date ? "Muddat: " + escapeHtml(t.due_date) : "Muddat belgilanmagan"}
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-toggle" onclick="toggleTask(${t.id})">
+              ${t.completed ? "Qaytarish" : "Bajarildi"}
+            </button>
+            <button class="btn-delete" onclick="deleteTask(${t.id})">O'chirish</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("subject").value;
+      const due_date = document.getElementById("due_date").value;
+      const description = document.getElementById("description").value;
+
+      await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject, due_date: due_date || null, description }),
+      });
+
+      formEl.reset();
+      await loadTasks();
+    });
+
+    async function toggleTask(id) {
+      await fetch(`/api/tasks/${id}/toggle`, { method: "PATCH" });
+      await loadTasks();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+      await loadTasks();
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTasks();
+      });
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>

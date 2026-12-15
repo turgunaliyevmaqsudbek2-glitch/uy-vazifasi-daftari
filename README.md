@@ -1,25 +1,18 @@
-# Uy Vazifasi Daftari
+# Uy Vazifalari Daftari
 
-Uy vazifalarini SQLite ma'lumotlar bazasida saqlaydigan oddiy va qulay web dastur.
+Uy vazifalarini SQLite (`vazifalar.db`) ma'lumotlar bazasida saqlaydigan terminal (CLI) dasturi.
 
-## Imkoniyatlar
-- Fan nomi, topshiriq matni va muddat bilan yangi vazifa qo'shish
-- Vazifalarni **Barchasi / Bajarilmagan / Bajarilgan** bo'yicha filtrlash
-- Vazifani bajarilgan deb belgilash yoki qaytarish
-- Vazifani o'chirish
+## Dastur nima qiladi?
+- `vazifalar.db` bazasida `vazifalar` jadvalini (`id`, `fan`, `vazifa`, `muddat`, `bajarildi`) yaratadi.
+- `while True` menyu orqali vazifa qo'shish, ro'yxatni ko'rish, bajarildi deb belgilash, o'chirish va chiqish imkonini beradi.
+- Noto'g'ri kiritishlarda (harf yoki bo'sh Enter) dastur yiqilmaydi.
 
-## Ishga tushirish
-Python 3.10+ o'rnatilgan bo'lishi kifoya (qo'shimcha kutubxona shart emas):
-
+## Qanday ishga tushiriladi?
 ```bash
-python app.py
+py main.py
 ```
 
-Brauzerda oching: `http://127.0.0.1:8000`
-
-## GitHub'ga yuklash
-```bash
-git remote add origin https://github.com/<USERNAME>/<REPO_NAME>.git
-git branch -M main
-git push -u origin main
-```
+## Men nimani o'rgandim
+- Python'da `sqlite3` orqali ma'lumotlar bazasiga ulanish, `INSERT`, `SELECT`, `UPDATE` va `DELETE` so'rovlarini parametrlangan (`?`) tarzda yozishni.
+- `try/except` yordamida foydalanuvchi kiritishidagi xatolarni ushlashni.
+- Git va GitHub'da `.gitignore` ishlatish va mantiqiy commitlar qilishni.
